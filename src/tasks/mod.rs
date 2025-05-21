@@ -1,4 +1,5 @@
-use crate::SharedControl;
+use cyw43::Control;
+use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, mutex::Mutex};
 use embassy_time::Timer;
 
 mod display;
@@ -8,11 +9,11 @@ mod web;
 pub use web::*;
 
 #[embassy_executor::task]
-pub async fn heartbeat(control: SharedControl) -> ! {
+pub async fn heartbeat(control: &'static Mutex<CriticalSectionRawMutex, Control<'static>>) -> ! {
     loop {
-        control.0.lock().await.gpio_set(0, false).await;
+        control.lock().await.gpio_set(0, false).await;
         Timer::after_secs(1).await;
-        control.0.lock().await.gpio_set(0, true).await;
+        control.lock().await.gpio_set(0, true).await;
         Timer::after_secs(1).await;
     }
 }

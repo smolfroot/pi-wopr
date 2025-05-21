@@ -1,8 +1,13 @@
-use crate::AppState;
 use picoserve::{
     routing::{get_service, PathRouter},
     AppWithStateBuilder, Router,
 };
+
+use crate::SharedControl;
+
+pub struct AppState {
+    pub shared_control: SharedControl,
+}
 
 pub struct AppProps;
 impl AppWithStateBuilder for AppProps {
@@ -14,5 +19,6 @@ impl AppWithStateBuilder for AppProps {
             "/",
             get_service(picoserve::response::File::html("Hello World")),
         )
+        // TODO Add API for controlling matrices
     }
 }

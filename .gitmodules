@@ -1,0 +1,6 @@
+[submodule "libraries/max7219"]
+	path = libraries/max7219
+	url = https://github.com/MangoLeFroot/max7219c 
+[submodule "libraries/max7219-canvas"]
+	path = libraries/max7219-canvas
+	url = https://github.com/Jamzy01/max7219-canvas.git

@@ -1,50 +1,94 @@
-use embassy_rp::{
-    clocks::RoscRng,
-    gpio::Output,
-    spi::{self, Spi},
+use embassy_rp::clocks::RoscRng;
+use embassy_sync::{
+    blocking_mutex::raw::CriticalSectionRawMutex, lazy_lock::LazyLock, mutex::Mutex,
 };
 use embassy_time::Timer;
-use max7219::MAX7219;
+use max7219_canvas::{
+    layers::{self, TransformType},
+    DisplayCanvas,
+};
+use picoserve::make_static;
 use rand_core::RngCore;
 
+use crate::{fonts::ibm, Display, SharedDisplayType, SharedText};
+
+pub static DISPLAY_TEXT: LazyLock<SharedText> = LazyLock::new(
+    || make_static!(Mutex<CriticalSectionRawMutex, &str>, Mutex::new("╬╬╬╬╬╬╬╬╬╬╬╬")),
+);
+// LazyLock::new(
+//     || make_static!(Mutex<CriticalSectionRawMutex, &str>, Mutex::new("Hello World!")),
+// );
+
+pub static DISPLAY_TYPE: LazyLock<SharedDisplayType> = LazyLock::new(
+    || make_static!(Mutex<CriticalSectionRawMutex, DisplayType>, Mutex::new(DisplayType::Text)),
+);
+
+#[derive(Clone, Copy)]
+pub enum DisplayType {
+    WOPR,
+    Text,
+}
+
+type TextLayer = layers::TextLayer<{ crate::NUM_DISPLAYS }>;
+type GraphicsLayer = layers::GraphicsLayer<{ crate::NUM_DISPLAYS }>;
+
 #[embassy_executor::task]
-pub async fn display_wopr(
-    mut display: MAX7219<
-        max7219::connectors::SpiConnectorSW<
-            Spi<'static, embassy_rp::peripherals::SPI0, spi::Blocking>,
-            Output<'static>,
-        >,
-    >,
-) {
-    let mut displays: [[u8; 8]; crate::NUM_DISPLAYS] = [[0; 8]; crate::NUM_DISPLAYS];
+pub async fn display_update(mut display: Display) {
+    let mut canvas = DisplayCanvas::<1, { crate::NUM_DISPLAYS }>::new();
     loop {
-        for y in 0..8 {
-            for x in 0..crate::NUM_DISPLAYS * 8 {
-                let flip = RoscRng.next_u32() % 2;
-                if flip == 0 {
-                    let flipp = RoscRng.next_u32() % 2;
-                    if flipp == 0 {
-                        displays[x / 8][y] ^= 0x01 << (x % 8);
-                    } else {
-                        displays[x / 8][y] ^= 0x00 << (x % 8);
+        canvas.reset();
+
+        let mut disp_type = DISPLAY_TYPE.get().lock().await.clone();
+        match disp_type {
+            DisplayType::WOPR => {
+                let graphics_id = canvas.create::<GraphicsLayer>().unwrap();
+
+                while let DisplayType::WOPR = disp_type {
+                    for x in 0..crate::NUM_DISPLAYS * 8 {
+                        for y in 0..8 {
+                            let flip = RoscRng.next_u32() % 2;
+                            if flip == 0 {
+                                // We invert the expression rand == 0 because we want 0 to be true and anything else to be false
+                                canvas.with_layer(graphics_id, |layer: &mut GraphicsLayer| {
+                                    layer.set_pixel(x, y, !((RoscRng.next_u32() % 2) == 0));
+                                });
+                            } else {
+                                continue;
+                            }
+                        }
                     }
-                } else {
-                    continue;
+
+                    for disp in 0..crate::NUM_DISPLAYS {
+                        canvas.write_to_display(disp, &mut display);
+                    }
+
+                    let delay = 500 + (RoscRng.next_u64() % 500);
+                    Timer::after_millis(delay).await;
+
+                    disp_type = DISPLAY_TYPE.get().lock().await.clone();
                 }
             }
-        }
+            DisplayType::Text => {
+                let text_id = canvas.create::<TextLayer>().unwrap();
 
-        for disp in 0..crate::NUM_DISPLAYS {
-            display.write_raw(disp, &displays[disp]).unwrap();
-        }
+                let text = &(*DISPLAY_TEXT.get().lock().await.clone());
+                canvas.with_layer(text_id, |layer: &mut TextLayer| {
+                    layer.print(text, &ibm::get_character);
+                });
 
-        let timeflip = RoscRng.next_u32() % 3;
-        if timeflip == 0 {
-            Timer::after_millis(500).await;
-        } else if timeflip == 1 {
-            Timer::after_millis(750).await;
-        } else {
-            Timer::after_millis(1000).await;
+                while let DisplayType::Text = disp_type {
+                    canvas.with_layer(text_id, |layer: &mut TextLayer| {
+                        layer.transform(TransformType::Down);
+                    });
+
+                    for disp in 0..crate::NUM_DISPLAYS {
+                        canvas.write_to_display(disp, &mut display);
+                    }
+
+                    Timer::after_millis(50).await;
+                    disp_type = DISPLAY_TYPE.get().lock().await.clone();
+                }
+            }
         }
     }
 }

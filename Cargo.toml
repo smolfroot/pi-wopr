@@ -62,9 +62,11 @@ cyw43-pio = { version = "0.3.0", features = ["defmt"] }
 static_cell = { version = "2" }
 heapless = "0.8.0"
 rand_core = "0.6.4"
-max7219 = "0.4.2"
+max7219 = { path = "libraries/max7219" }
+max7219-canvas = { path = "libraries/max7219-canvas" }
 picoserve = { version = "=0.15.0", features = ["embassy"] }
 konst = "0.3.16"
+hashbrown = "0.15.3"
 
 [profile.dev]
 opt-level = 1
