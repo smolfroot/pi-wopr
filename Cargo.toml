@@ -66,7 +66,6 @@ max7219 = { path = "libraries/max7219" }
 max7219-canvas = { path = "libraries/max7219-canvas" }
 picoserve = { version = "=0.15.0", features = ["embassy"] }
 konst = "0.3.16"
-hashbrown = "0.15.3"
 
 [profile.dev]
 opt-level = 1

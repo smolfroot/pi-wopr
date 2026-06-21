@@ -1,24 +1,15 @@
-//! This example test the RP Pico on board LED.
-//!
-//! It does not work with the RP Pico W board. See wifi_blinky.rs.
-
 #![no_std]
 #![no_main]
 #![feature(impl_trait_in_assoc_type)]
 
-/* #region Crate Modules */
 mod constants;
-pub use constants::*;
+mod display;
 mod fonts;
-pub use fonts::*;
-mod tasks;
-pub use tasks::*;
-mod types;
-pub use types::*;
-mod web_app;
-pub use web_app::*;
-/* #endregion */
-/* #region Crates */
+mod web;
+mod wifi;
+
+use constants::*;
+
 use core::str::FromStr;
 use cyw43::{Control, JoinOptions};
 use cyw43_pio::{PioSpi, OVERCLOCK_CLOCK_DIVIDER};
@@ -31,15 +22,12 @@ use embassy_rp::{
     gpio::{Level, Output},
     peripherals::PIO0,
     pio::{InterruptHandler as PioInterruptHandler, Pio},
-    spi::{self, Phase, Polarity, Spi},
 };
 use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, mutex::Mutex};
 use embassy_time::{Duration, Timer};
-use max7219::MAX7219;
 use picoserve::{make_static, AppRouter, AppWithStateBuilder};
 use rand_core::RngCore;
 use static_cell::StaticCell;
-/* #endregion */
 
 use {defmt_rtt as _, panic_probe as _};
 
@@ -52,32 +40,43 @@ bind_interrupts!(
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
     let pac = embassy_rp::init(Default::default());
-    // let shared_pac =
-    //     SharedPAC(make_static!(Mutex<CriticalSectionRawMutex, Peripherals>, Mutex::new(pac)));
+    let embassy_rp::Peripherals {
+        PIN_2,
+        PIN_3,
+        PIN_5,
+        PIN_23,
+        PIN_25,
+        PIN_24,
+        PIN_29,
+        DMA_CH0,
+        SPI0,
+        PIO0,
+        ..
+    } = pac;
 
     /* #region Initialize CYW43 */
-    let mut pio = Pio::new(pac.PIO0, Irqs);
+    let mut pio = Pio::new(PIO0, Irqs);
 
     let cyw43_fw = include_bytes!("../cyw43-firmware/43439A0.bin");
     let cyw43_clm = include_bytes!("../cyw43-firmware/43439A0_clm.bin");
-    let cyw43_pwr = Output::new(pac.PIN_23, Level::Low);
-    let cyw43_cs = Output::new(pac.PIN_25, Level::High);
+    let cyw43_pwr = Output::new(PIN_23, Level::Low);
+    let cyw43_cs = Output::new(PIN_25, Level::High);
     let cyw43_spi = PioSpi::new(
         &mut pio.common,
         pio.sm0,
         OVERCLOCK_CLOCK_DIVIDER,
         pio.irq0,
         cyw43_cs,
-        pac.PIN_24,
-        pac.PIN_29,
-        pac.DMA_CH0,
+        PIN_24,
+        PIN_29,
+        DMA_CH0,
     );
 
     static CYW43_STATE: StaticCell<cyw43::State> = StaticCell::new();
     let cyw43_state = CYW43_STATE.init(cyw43::State::new());
     let (net_device, mut control, runner) =
         cyw43::new(cyw43_state, cyw43_pwr, cyw43_spi, cyw43_fw).await;
-    unwrap!(spawner.spawn(wifi_task(runner)));
+    unwrap!(spawner.spawn(wifi::run_driver(runner)));
 
     control.init(cyw43_clm).await;
     control
@@ -102,7 +101,7 @@ async fn main(spawner: Spawner) {
     let mac_addr = stack.hardware_address();
     info!("Hardware configured. MAC Address is {}", mac_addr);
 
-    unwrap!(spawner.spawn(net_task(runner)));
+    unwrap!(spawner.spawn(wifi::run_stack(runner)));
 
     loop {
         match control
@@ -136,7 +135,7 @@ async fn main(spawner: Spawner) {
     let shared_control =
         make_static!(Mutex<CriticalSectionRawMutex, Control<'static>>, Mutex::new(control));
 
-    let app = make_static!(AppRouter<AppProps>, AppProps.build_app());
+    let app = make_static!(AppRouter<web::AppProps>, web::AppProps.build_app());
 
     let config = make_static!(
         picoserve::Config::<Duration>,
@@ -148,27 +147,16 @@ async fn main(spawner: Spawner) {
         .keep_connection_alive()
     );
 
-    unwrap!(spawner.spawn(web_task(0, stack, app, config, AppState { shared_control })));
-    /* #endregion */
-    /* #region Initialize Display */
-    let mut display_spi_config = spi::Config::default();
-    display_spi_config.frequency = 10_000_000u32;
-    display_spi_config.phase = Phase::CaptureOnFirstTransition;
-    display_spi_config.polarity = Polarity::IdleLow;
-    let display_spi = Spi::new_blocking_txonly(pac.SPI0, pac.PIN_2, pac.PIN_3, display_spi_config);
-    let mut display = MAX7219::from_spi_cs(
-        NUM_DISPLAYS,
-        display_spi,
-        Output::new(pac.PIN_5, Level::High),
-    )
-    .unwrap();
-    display.power_on().unwrap();
-    for i in 0..NUM_DISPLAYS {
-        display.set_intensity(i, 0x00).unwrap();
-    }
-    /* #endregion */
+    unwrap!(spawner.spawn(web::serve(
+        0,
+        stack,
+        app,
+        config,
+        web::AppState { shared_control }
+    )));
 
-    // Spawn heartbeat task
-    unwrap!(spawner.spawn(heartbeat(shared_control)));
-    unwrap!(spawner.spawn(display_update(display)));
+    let display = display::init(SPI0, PIN_2, PIN_3, PIN_5);
+
+    unwrap!(spawner.spawn(web::heartbeat(shared_control)));
+    unwrap!(spawner.spawn(display::update(display)));
 }
