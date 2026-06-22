@@ -8,7 +8,6 @@ use embassy_rp::{
 };
 use max7219::MAX7219;
 
-use super::Display;
 use crate::NUM_DISPLAYS;
 
 pub fn init(
