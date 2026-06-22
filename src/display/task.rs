@@ -8,7 +8,6 @@ use max7219_canvas::{
     DisplayCanvas,
 };
 use picoserve::make_static;
-use rand_core::RngCore;
 
 use super::{Display, DisplayType, SharedDisplayType, SharedText};
 use crate::{fonts::cp437, NUM_DISPLAYS};
@@ -67,7 +66,6 @@ pub async fn update(mut display: Display) {
 
                 let text = &(*DISPLAY_TEXT.get().lock().await.clone());
 
-                // TODO: Make this work better
                 let mut buffer = [[0u8; 8]; NUM_DISPLAYS];
                 cp437::CP437_FONT.draw_text(text, &mut buffer, NUM_DISPLAYS, 0, 0);
                 canvas.with_layer(text_id, |layer: &mut TextLayer| {

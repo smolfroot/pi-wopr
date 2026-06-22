@@ -1,8 +1,8 @@
 mod init;
 mod task;
 
-pub use init::*;
-pub use task::*;
+pub use init::init;
+use task::update;
 
 use embassy_rp::{
     gpio::Output,

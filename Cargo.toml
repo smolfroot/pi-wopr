@@ -12,43 +12,45 @@ edition = "2021"
 cortex-m = { version = "0.7.6", features = ["inline-asm"] }
 cortex-m-rt = "0.7.5"
 
-defmt = "0.3"
-defmt-rtt = "0.4"
-panic-probe = { version = "0.3", features = ["print-defmt"] }
+defmt = "1.1.0"
+defmt-rtt = "1.2.0"
+panic-probe = { version = "1.0.0", features = ["print-defmt"] }
 
-embassy-embedded-hal = { version = "0.3.0", features = ["defmt"] }
+embassy-embedded-hal = { version = "0.6.0", features = ["defmt"] }
 
-embassy-executor = { version = "0.7.0", features = [
-    "arch-cortex-m",
+embassy-executor = { version = "0.10.0", features = [
+    "platform-cortex-m",
     "executor-thread",
     "executor-interrupt",
     "defmt",
-    "task-arena-size-32768",
 ] }
-embassy-futures = { version = "0.1.0" }
-embassy-sync = { version = "0.6.0", features = ["defmt"] }
-embassy-time = { version = "0.4.0", features = [
+embassy-futures = { version = "0.1.2" }
+embassy-sync = { version = "0.8.0", features = ["defmt"] }
+embassy-time = { version = "0.5.1", features = [
     "defmt",
     "defmt-timestamp-uptime",
 ] }
 
-embassy-rp = { version = "0.3.1", features = [
+embassy-rp = { version = "0.10.0", features = [
     "rp2040",
     "defmt",
     "unstable-pac",
     "time-driver",
     "critical-section-impl",
 ] }
+
 ## need these for pio
 pio-proc = "0.3.0"
 pio = "0.3.0"
+
 ## USB + logging via USB support (note: embassy-usb-logger requires portable-atomic with critical-section feature enabled)
-embassy-usb-driver = { version = "0.1.0", features = ["defmt"] }
-embassy-usb-logger = { version = "0.4.0" }
-portable-atomic = { version = "1.6.0", features = ["critical-section"] }
-log = "0.4"
+embassy-usb-driver = { version = "0.2.2", features = ["defmt"] }
+embassy-usb-logger = { version = "0.6.0" }
+portable-atomic = { version = "1.13.1", features = ["critical-section"] }
+log = "0.4.33"
+
 ## network support
-embassy-net = { version = "0.6.0", features = [
+embassy-net = { version = "0.9.1", features = [
     "defmt",
     "tcp",
     "udp",
@@ -56,16 +58,17 @@ embassy-net = { version = "0.6.0", features = [
     "dhcpv4-hostname",
     "medium-ethernet",
 ] }
+
 ## pico-w support
-cyw43 = { version = "0.3.0", features = ["defmt", "firmware-logs"] }
-cyw43-pio = { version = "0.3.0", features = ["defmt"] }
-static_cell = { version = "2" }
-heapless = "0.8.0"
-rand_core = "0.6.4"
+cyw43 = { version = "0.7.0", features = ["defmt", "firmware-logs"] }
+cyw43-pio = { version = "0.10.0", features = ["defmt"] }
+cyw43-setup = "0.1"
+static_cell = { version = "2.1.1" }
+heapless = "0.9.3"
+rand_core = "0.10.1"
 max7219 = { path = "libraries/max7219" }
 max7219-canvas = { path = "libraries/max7219-canvas" }
-picoserve = { version = "=0.15.0", features = ["embassy"] }
-konst = "0.3.16"
+picoserve = { version = "0.18.0", features = ["embassy"] }
 
 [profile.dev]
 opt-level = 1

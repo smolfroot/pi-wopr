@@ -1,11 +1,10 @@
 mod app;
+mod init;
 mod routes;
 mod task;
 
-pub use app::*;
-pub use task::*;
+use app::AppProps;
+pub use init::init;
+use task::serve;
 
-use cyw43::Control;
-use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, mutex::Mutex};
-
-pub type SharedControl = &'static Mutex<CriticalSectionRawMutex, Control<'static>>;
+static CONFIG: picoserve::Config = picoserve::Config::const_default().keep_connection_alive();

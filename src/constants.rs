@@ -1,12 +1,15 @@
-use konst::{
-    primitive::{parse_u16, parse_usize},
-    result::unwrap_ctx,
+pub const NUM_DISPLAYS: usize = match usize::from_str_radix(env!("NUM_DISPLAYS"), 10) {
+    Ok(v) => v,
+    Err(_) => panic!("NUM_DISPLAYS must be a valid usize"),
 };
 
-pub const NUM_DISPLAYS: usize = unwrap_ctx!(parse_usize(env!("NUM_DISPLAYS")));
-
-pub const PORT: u16 = unwrap_ctx!(parse_u16(env!("PORT")));
+pub const PORT: u16 = match u16::from_str_radix(env!("PORT"), 10) {
+    Ok(v) => v,
+    Err(_) => panic!("PORT must be a valid u16"),
+};
 
 pub const WIFI_SSID: &str = env!("WIFI_SSID");
 pub const WIFI_PASSWORD: &str = env!("WIFI_PASSWORD");
 pub const HOSTNAME: &str = env!("HOSTNAME");
+
+pub const WEB_TASK_POOL_SIZE: usize = 8;
