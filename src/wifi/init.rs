@@ -1,6 +1,5 @@
 use core::str::FromStr;
 
-use cyw43::JoinOptions;
 use cyw43_pio::{PioSpi, OVERCLOCK_CLOCK_DIVIDER};
 use cyw43_setup::{CLM, FW, NVRAM};
 use defmt::*;
@@ -19,10 +18,10 @@ use picoserve::make_static;
 use static_cell::StaticCell;
 
 use super::{
-    task::{run_driver, run_stack},
-    SharedControl, SharedControlMutex,
+    task::{manage_connection, run_driver, run_stack, status_led},
+    SharedControlMutex, WifiStatus, WIFI_STATUS,
 };
-use crate::{Irqs, HOSTNAME, WIFI_PASSWORD, WIFI_SSID};
+use crate::{Irqs, HOSTNAME};
 
 static CYW43_STATE: StaticCell<cyw43::State> = StaticCell::new();
 static RESOURCES: StaticCell<StackResources<4>> = StaticCell::new();
@@ -35,7 +34,7 @@ pub async fn init(
     pin25: Peri<'static, PIN_25>,
     pin29: Peri<'static, PIN_29>,
     dma_ch0: Peri<'static, DMA_CH0>,
-) -> (Stack<'static>, SharedControl) {
+) -> Stack<'static> {
     let pwr = Output::new(pin23, Level::Low);
     let cs = Output::new(pin25, Level::High);
     let mut pio = Pio::new(pio0, Irqs);
@@ -79,22 +78,10 @@ pub async fn init(
 
     spawner.spawn(unwrap!(run_stack(runner)));
 
-    while let Err(err) = control
-        .join(WIFI_SSID, JoinOptions::new(WIFI_PASSWORD.as_bytes()))
-        .await
-    {
-        info!("join failed with status={}", err);
-    }
-
-    info!("waiting for link up...");
-    stack.wait_link_up().await;
-
-    info!("waiting for DHCP...");
-    stack.wait_config_up().await;
-
-    info!("Stack is up!");
-
     let shared_control = make_static!(SharedControlMutex, Mutex::new(control));
 
-    (stack, shared_control)
+    spawner.spawn(unwrap!(status_led(shared_control)));
+    spawner.spawn(unwrap!(manage_connection(shared_control, stack)));
+
+    stack
 }

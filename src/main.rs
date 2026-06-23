@@ -42,9 +42,8 @@ async fn main(spawner: Spawner) {
         ..
     } = pac;
 
-    let (stack, control) = wifi::init(spawner, PIO0, PIN_23, PIN_24, PIN_25, PIN_29, DMA_CH0).await;
-    web::init(spawner, stack);
     display::init(spawner, SPI0, PIN_2, PIN_3, PIN_5);
 
-    spawner.spawn(unwrap!(wifi::heartbeat(control)));
+    let stack = wifi::init(spawner, PIO0, PIN_23, PIN_24, PIN_25, PIN_29, DMA_CH0).await;
+    web::init(spawner, stack);
 }
