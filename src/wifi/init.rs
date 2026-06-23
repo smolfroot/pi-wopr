@@ -19,7 +19,7 @@ use static_cell::StaticCell;
 
 use super::{
     task::{manage_connection, run_driver, run_stack, status_led},
-    SharedControlMutex, WifiStatus, WIFI_STATUS,
+    SharedControlMutex,
 };
 use crate::{Irqs, HOSTNAME};
 

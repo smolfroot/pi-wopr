@@ -6,8 +6,8 @@ pub use init::init;
 use cyw43::Control;
 use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, mutex::Mutex, signal::Signal};
 
-pub type SharedControlMutex = Mutex<CriticalSectionRawMutex, Control<'static>>;
-pub type SharedControl = &'static SharedControlMutex;
+type SharedControlMutex = Mutex<CriticalSectionRawMutex, Control<'static>>;
+type SharedControl = &'static SharedControlMutex;
 
 #[derive(Clone, Copy)]
 enum WifiStatus {

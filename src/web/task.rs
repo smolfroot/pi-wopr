@@ -1,6 +1,6 @@
 use picoserve::{AppRouter, Server};
 
-use super::{AppProps, CONFIG};
+use super::{app::AppProps, CONFIG};
 use crate::{PORT, WEB_TASK_POOL_SIZE};
 
 #[embassy_executor::task(pool_size = WEB_TASK_POOL_SIZE)]

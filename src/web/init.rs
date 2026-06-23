@@ -5,7 +5,7 @@ use picoserve::{make_static, AppBuilder, AppRouter};
 
 use crate::WEB_TASK_POOL_SIZE;
 
-use super::{serve, AppProps};
+use super::{app::AppProps, task::serve};
 
 pub fn init(spawner: Spawner, stack: Stack<'static>) {
     let app = make_static!(AppRouter<AppProps>, AppProps.build_app());

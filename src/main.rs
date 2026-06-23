@@ -10,7 +10,6 @@ mod wifi;
 
 use constants::*;
 
-use defmt::*;
 use embassy_executor::Spawner;
 use embassy_rp::{
     bind_interrupts, dma,

@@ -8,6 +8,7 @@ use embassy_rp::{
 };
 use max7219::MAX7219;
 
+use super::task::update;
 use crate::NUM_DISPLAYS;
 
 pub fn init(
@@ -31,5 +32,5 @@ pub fn init(
         display.set_intensity(i, 0x00).unwrap();
     }
 
-    spawner.spawn(unwrap!(super::update(display)));
+    spawner.spawn(unwrap!(update(display)));
 }
