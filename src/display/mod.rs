@@ -33,7 +33,7 @@ pub enum ScrollDirection {
 
 pub enum DisplayCommand {
     SetMode(DisplayType),
-    SetText(&'static str),
+    SetText(heapless::String<512>),
     SetScrollDirection(Option<ScrollDirection>),
     SetScrollSpeed(u64),
 }

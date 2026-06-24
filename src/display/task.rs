@@ -8,18 +8,13 @@ use max7219_canvas::{
 use super::{Display, DisplayCommand, DisplayType, ScrollDirection};
 use crate::{display::DISPLAY_COMMAND, fonts::cp437, NUM_DISPLAYS};
 
-// These are place holders for playing around and testing until the web endpoint API is built.
-// || make_static!(Mutex<CriticalSectionRawMutex, &str>, Mutex::new("╬╬╬╬╬╬╬╬╬╬╬╬")),
-// || make_static!(Mutex<CriticalSectionRawMutex, &str>, Mutex::new("Hello World!")),
-// || make_static!(Mutex<CriticalSectionRawMutex, &str>, Mutex::new("♫Mango♫")),
-
 type TextLayer = layers::TextLayer<{ NUM_DISPLAYS }>;
 type GraphicsLayer = layers::GraphicsLayer<{ NUM_DISPLAYS }>;
 
 #[embassy_executor::task]
 pub async fn update(mut display: Display) {
     let mut mode = DisplayType::WOPR;
-    let mut text = "";
+    let mut text: heapless::String<512> = heapless::String::new();
     let mut scroll_direction: Option<ScrollDirection> = None;
     let mut scroll_speed_ms: u64 = 50;
 
@@ -57,7 +52,7 @@ pub async fn update(mut display: Display) {
         }
 
         if text_dirty && mode == DisplayType::Text {
-            cp437::CP437_FONT.draw_text(text, &mut buffer, NUM_DISPLAYS, 0, 0);
+            cp437::CP437_FONT.draw_text(text.as_str(), &mut buffer, NUM_DISPLAYS, 0, 0);
             canvas.with_layer(layer_id, |layer: &mut TextLayer| {
                 layer.draw(&buffer);
             });

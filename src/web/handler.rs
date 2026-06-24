@@ -36,6 +36,16 @@ impl WebSocketCallback for DisplayWebSocket {
                                 }
                                 _ => warn!("Unknown mode: {}", value),
                             },
+                            "text" => {
+                                let mut s: heapless::String<512> = heapless::String::new();
+                                if value == "wifi_password" {
+                                    s.push_str(crate::WIFI_PASSWORD).ok();
+                                } else {
+                                    s.push_str(value).ok();
+                                }
+                                DISPLAY_COMMAND.send(DisplayCommand::SetText(s)).await;
+                                tx.send_text("ok:text").await?;
+                            }
                             _ => warn!("Unknown command: {}", command),
                         }
                     }

@@ -12,4 +12,7 @@ pub const WIFI_SSID: &str = env!("WIFI_SSID");
 pub const WIFI_PASSWORD: &str = env!("WIFI_PASSWORD");
 pub const HOSTNAME: &str = env!("HOSTNAME");
 
-pub const WEB_TASK_POOL_SIZE: usize = 8;
+pub const WEB_TASK_POOL_SIZE: usize = match usize::from_str_radix(env!("WEB_TASK_POOL_SIZE"), 10) {
+    Ok(v) => v,
+    Err(_) => panic!("WEB_TASK_POOL_SIZE must be a valid usize"),
+};
