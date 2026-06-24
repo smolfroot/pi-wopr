@@ -68,7 +68,7 @@ heapless = "0.9.3"
 rand_core = "0.10.1"
 max7219 = { path = "libraries/max7219" }
 max7219-canvas = { path = "libraries/max7219-canvas" }
-picoserve = { version = "0.18.0", features = ["embassy"] }
+picoserve = { version = "0.18.0", features = ["embassy", "ws"] }
 
 [profile.dev]
 opt-level = 1
