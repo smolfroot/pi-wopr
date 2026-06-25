@@ -1,7 +1,7 @@
 use defmt::*;
 use picoserve::response::ws::{Message, SocketRx, SocketTx, WebSocketCallback};
 
-use crate::display::{DisplayCommand, DisplayType, DISPLAY_COMMAND};
+use crate::display::{DisplayCommand, DisplayType, ScrollDirection, DISPLAY_COMMAND};
 
 pub struct DisplayWebSocket;
 impl WebSocketCallback for DisplayWebSocket {
@@ -34,7 +34,7 @@ impl WebSocketCallback for DisplayWebSocket {
                                         .await;
                                     tx.send_text("ok:mode:text").await?;
                                 }
-                                _ => warn!("Unknown mode: {}", value),
+                                _ => tx.send_text("error:mode:Unknown mode {value}").await?,
                             },
                             "text" => {
                                 let mut s: heapless::String<512> = heapless::String::new();
@@ -46,7 +46,73 @@ impl WebSocketCallback for DisplayWebSocket {
                                 DISPLAY_COMMAND.send(DisplayCommand::SetText(s)).await;
                                 tx.send_text("ok:text").await?;
                             }
-                            _ => warn!("Unknown command: {}", command),
+                            "scroll_direction" => match value {
+                                "none" => {
+                                    DISPLAY_COMMAND
+                                        .send(DisplayCommand::SetScrollDirection(None))
+                                        .await;
+                                    tx.send_text("ok:scroll_direction:none").await?;
+                                }
+                                "up" => {
+                                    DISPLAY_COMMAND
+                                        .send(DisplayCommand::SetScrollDirection(Some(
+                                            ScrollDirection::Up,
+                                        )))
+                                        .await;
+                                    tx.send_text("ok:scroll_direction:up").await?;
+                                }
+                                "down" => {
+                                    DISPLAY_COMMAND
+                                        .send(DisplayCommand::SetScrollDirection(Some(
+                                            ScrollDirection::Down,
+                                        )))
+                                        .await;
+                                    tx.send_text("ok:scroll_direction:down").await?;
+                                }
+                                "left" => {
+                                    DISPLAY_COMMAND
+                                        .send(DisplayCommand::SetScrollDirection(Some(
+                                            ScrollDirection::Left,
+                                        )))
+                                        .await;
+                                    tx.send_text("ok:scroll_direction:left").await?;
+                                }
+                                "right" => {
+                                    DISPLAY_COMMAND
+                                        .send(DisplayCommand::SetScrollDirection(Some(
+                                            ScrollDirection::Right,
+                                        )))
+                                        .await;
+                                    tx.send_text("ok:scroll_direction:right").await?;
+                                }
+                                _ => {
+                                    tx.send_text(
+                                        "error:scroll_direction:Unknown scroll direction {value}",
+                                    )
+                                    .await?
+                                }
+                            },
+                            "scroll_speed" => {
+                                let speed: u64 = match u64::from_str_radix(value, 10) {
+                                    Ok(v) => v,
+                                    Err(_) => {
+                                        tx.send_text("error:scroll_speed:Scroll direction must be a valid u64").await?;
+                                        50
+                                    }
+                                };
+                                if speed >= 10 && speed <= 200 {
+                                    DISPLAY_COMMAND
+                                        .send(DisplayCommand::SetScrollSpeed(speed))
+                                        .await;
+                                    tx.send_text("ok:scroll_speed:{value}").await?;
+                                } else {
+                                    tx.send_text("error:scroll_speed:Scroll speed must be between 10 and 200").await?;
+                                }
+                            }
+                            _ => {
+                                tx.send_text("error:Unknown:Unknown command: {value}")
+                                    .await?
+                            }
                         }
                     }
                 }
