@@ -733,6 +733,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "embedded-hal-bus"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "513e0b3a8fb7d3013a8ae17a834283f170deaf7d0eeab0a7c1a36ad4dd356d22"
+dependencies = [
+ "critical-section",
+ "embedded-hal 1.0.0",
+]
+
+[[package]]
 name = "embedded-hal-nb"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1170,14 +1180,17 @@ dependencies = [
 
 [[package]]
 name = "max7219"
-version = "0.4.2"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0f591fc7e31531ea92a65ca9d2a6a9d8c96cc8e59ffeb9a9644279f254bbcbc9"
 dependencies = [
- "embedded-hal 0.2.7",
+ "embedded-hal 1.0.0",
 ]
 
 [[package]]
 name = "max7219-canvas"
 version = "0.1.2"
+source = "git+https://github.com/smolfroot/max7219-canvas.git?branch=v2#3c09ace449067b6c7156a5123149b3eb66d74900"
 dependencies = [
  "max7219",
 ]
@@ -2122,6 +2135,7 @@ dependencies = [
  "embassy-time",
  "embassy-usb-driver",
  "embassy-usb-logger",
+ "embedded-hal-bus",
  "heapless 0.9.3",
  "log",
  "max7219",
