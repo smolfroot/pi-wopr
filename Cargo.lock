@@ -1325,6 +1325,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "pi-wopr"
+version = "0.1.0"
+dependencies = [
+ "cortex-m",
+ "cortex-m-rt",
+ "cyw43",
+ "cyw43-pio",
+ "cyw43-setup",
+ "defmt 1.1.0",
+ "defmt-rtt",
+ "embassy-embedded-hal",
+ "embassy-executor",
+ "embassy-futures",
+ "embassy-net",
+ "embassy-rp",
+ "embassy-sync",
+ "embassy-time",
+ "embassy-usb-driver",
+ "embassy-usb-logger",
+ "embedded-hal-bus",
+ "heapless 0.9.3",
+ "log",
+ "max7219",
+ "max7219-canvas",
+ "panic-probe",
+ "picoserve",
+ "pio",
+ "pio-proc",
+ "portable-atomic",
+ "rand_core 0.10.1",
+ "static_cell",
+]
+
+[[package]]
 name = "pico-args"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2114,40 +2148,6 @@ name = "windows_x86_64_msvc"
 version = "0.52.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
-
-[[package]]
-name = "wopr"
-version = "0.0.2"
-dependencies = [
- "cortex-m",
- "cortex-m-rt",
- "cyw43",
- "cyw43-pio",
- "cyw43-setup",
- "defmt 1.1.0",
- "defmt-rtt",
- "embassy-embedded-hal",
- "embassy-executor",
- "embassy-futures",
- "embassy-net",
- "embassy-rp",
- "embassy-sync",
- "embassy-time",
- "embassy-usb-driver",
- "embassy-usb-logger",
- "embedded-hal-bus",
- "heapless 0.9.3",
- "log",
- "max7219",
- "max7219-canvas",
- "panic-probe",
- "picoserve",
- "pio",
- "pio-proc",
- "portable-atomic",
- "rand_core 0.10.1",
- "static_cell",
-]
 
 [[package]]
 name = "zerocopy"

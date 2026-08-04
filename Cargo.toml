@@ -1,12 +1,14 @@
 [package]
-name = "wopr"
+name = "pi-wopr"
 categories = ["embedded", "no-std"]
-description = "Example task local initialized resources for Raspberry Pi Pico"
+description = "WOPR display emulator for Raspberry Pi Pico W — drives a MAX7219 LED matrix with WiFi and WebSocket control, built on Embassy"
 license = "MIT OR Apache-2.0"
-version = "0.0.2"
+version = "0.1.0"
 edition = "2021"
-
-[workspace]
+authors = ["Dustin Smith <dtsmith494@gmail.com>"]
+repository = "https://github.com/smolfroot/pi-wopr"
+readme = "README.md"
+keywords = ["embedded", "rp2040", "embassy", "led-matrix", "websocket"]
 
 [dependencies]
 cortex-m = { version = "0.7.6", features = ["inline-asm"] }
