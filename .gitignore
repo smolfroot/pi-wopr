@@ -6,7 +6,7 @@
 # having git ignore such leftovers. You can use `.git/info/exclude` to
 # configure your local ignore list.
 
-/libraries
+archive/
 
 ## File system
 .DS_Store
